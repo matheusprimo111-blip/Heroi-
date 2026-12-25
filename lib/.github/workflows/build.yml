@@ -1,0 +1,44 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Criar projeto Android
+        run: |
+          flutter create --platforms=android --org com.heroi --project-name myapp app_build
+          cp pubspec.yaml app_build/pubspec.yaml
+          cp lib/main.dart app_build/lib/main.dart
+          mkdir -p app_build/Assets
+          if [ -d Assets ]; then cp -r Assets/. app_build/Assets/; fi
+          touch app_build/Assets/placeholder.txt
+
+      - name: Baixar pacotes
+        working-directory: app_build
+        run: flutter pub get
+
+      - name: Gerar APK
+        working-directory: app_build
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: heroi-apk
+          path: app_build/build/app/outputs/flutter-apk/app-release.apk
