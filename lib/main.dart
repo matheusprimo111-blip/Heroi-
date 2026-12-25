@@ -520,3 +520,365 @@ class _AnalisePageState extends State<AnalisePage> {
             })),
             pergunta('Qual sua idade?'),
             contador(idadeGlobal, 'anos',
+                     () => setState(() => idadeGlobal = limitar(idadeGlobal - 1, 10, 90)),
+              () => setState(() => idadeGlobal = limitar(idadeGlobal + 1, 10, 90))),
+            pergunta('Qual sua altura?'),
+            contador(alturaGlobal, 'cm',
+              () => setState(() => alturaGlobal = limitar(alturaGlobal - 1, 120, 220)),
+              () => setState(() => alturaGlobal = limitar(alturaGlobal + 1, 120, 220))),
+            pergunta('Qual seu peso?'),
+            contador(pesoGlobal, 'kg',
+              () => setState(() => pesoGlobal = limitar(pesoGlobal - 1, 30, 200)),
+              () => setState(() => pesoGlobal = limitar(pesoGlobal + 1, 30, 200))),
+            pergunta('Qual seu objetivo?'),
+            Wrap(spacing: 10, children: ['Força', 'Resistência', 'Emagrecer', 'Músculo'].map((item) {
+              return ChoiceChip(label: Text(item), selected: objetivoGlobal == item, selectedColor: Colors.purple,
+                  onSelected: (v) => setState(() => objetivoGlobal = item));
+            }).toList()),
+            pergunta('Quais dias você treina?'),
+            Wrap(spacing: 8, children: List.generate(7, (i) {
+              final dia = i + 1;
+              return FilterChip(label: Text(nomesDias[i]), selected: diasTreinoGlobal.contains(dia), selectedColor: Colors.purple,
+                  onSelected: (v) => setState(() {
+                    if (v) { diasTreinoGlobal.add(dia); } else { diasTreinoGlobal.remove(dia); }
+                    diasTreinoGlobal.sort();
+                  }));
+            })),
+            const SizedBox(height: 36),
+            SizedBox(width: double.infinity, height: 54, child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.purple),
+              onPressed: () { salvarProgresso(); widget.aoTerminar(); },
+              child: const Text('CONTINUAR', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            )),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class TestePage extends StatefulWidget {
+  final VoidCallback aoTerminar;
+  const TestePage({super.key, required this.aoTerminar});
+  @override
+  State<TestePage> createState() => _TestePageState();
+}
+
+class _TestePageState extends State<TestePage> {
+  int flexoes = 10;
+  int agachamentos = 15;
+  int abdominais = 10;
+
+  Widget linha(String nome, int valor, VoidCallback menos, VoidCallback mais) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Text(nome, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        Row(children: [
+          IconButton(onPressed: menos, icon: const Icon(Icons.remove_circle, color: Colors.purpleAccent, size: 32)),
+          Text('$valor', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
+          IconButton(onPressed: mais, icon: const Icon(Icons.add_circle, color: Colors.purpleAccent, size: 32)),
+        ]),
+      ]),
+    );
+  }
+
+  void concluir() {
+    metasBase = [
+      limitar((flexoes * 1.5).round(), 5, 100),
+      limitar((agachamentos * 1.5).round(), 5, 120),
+      limitar((abdominais * 1.5).round(), 5, 100),
+    ];
+    for (int i = 0; i < 3; i++) {
+      exerciciosGlobal[i]['meta'] = metasBase[i];
+      exerciciosGlobal[i]['feito'] = 0;
+      exerciciosGlobal[i]['xp'] = metasBase[i];
+    }
+    forcaGlobal = limitar(10 + flexoes, 10, 100);
+    resistenciaGlobal = limitar(10 + agachamentos, 10, 100);
+    agilidadeGlobal = limitar(10 + abdominais, 10, 100);
+    disciplinaGlobal = 10;
+    testeFeito = true;
+    prazoGlobal = DateTime.now().add(const Duration(hours: 24));
+    salvarProgresso();
+    widget.aoTerminar();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D1A),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Icon(Icons.fitness_center, size: 50, color: Colors.purpleAccent),
+            const SizedBox(height: 10),
+            const Text('TESTE DE FORÇA', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 2)),
+            const SizedBox(height: 6),
+            const Text('Faz o máximo que conseguir de cada um e coloca aqui. O Sistema cria suas missões a partir disso.',
+                style: TextStyle(color: Colors.white54)),
+            const SizedBox(height: 24),
+            linha('Flexões', flexoes,
+              () => setState(() => flexoes = limitar(flexoes - 1, 0, 100)),
+              () => setState(() => flexoes = limitar(flexoes + 1, 0, 100))),
+            linha('Agachamentos', agachamentos,
+              () => setState(() => agachamentos = limitar(agachamentos - 1, 0, 150)),
+              () => setState(() => agachamentos = limitar(agachamentos + 1, 0, 150))),
+            linha('Abdominais', abdominais,
+              () => setState(() => abdominais = limitar(abdominais - 1, 0, 100)),
+              () => setState(() => abdominais = limitar(abdominais + 1, 0, 100))),
+            const SizedBox(height: 36),
+            SizedBox(width: double.infinity, height: 54, child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: Colors.purple),
+              onPressed: concluir,
+              child: const Text('CRIAR MINHAS MISSÕES', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            )),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class MissaoPage extends StatefulWidget {
+  const MissaoPage({super.key});
+  @override
+  State<MissaoPage> createState() => _MissaoPageState();
+}
+
+class _MissaoPageState extends State<MissaoPage> {
+  Timer? relogio;
+
+  @override
+  void initState() {
+    super.initState();
+    relogio = Timer.periodic(const Duration(seconds: 1), (t) {
+      if (mounted) setState(() {});
+      verificarPrazo();
+    });
+  }
+
+  @override
+  void dispose() {
+    relogio?.cancel();
+    super.dispose();
+  }
+
+  bool get tudoFeito {
+    for (final e in exerciciosGlobal) {
+      if ((e['feito'] as int) < (e['meta'] as int)) return false;
+    }
+    return true;
+  }
+
+  void verificarPrazo() {
+    if (DateTime.now().isBefore(prazoGlobal)) return;
+    if (!tudoFeito && hojeEDiaDeTreino()) {
+      diasAtraso++;
+      sequenciaDias = 0;
+    }
+    for (final e in exerciciosGlobal) { e['feito'] = 0; }
+    prazoGlobal = DateTime.now().add(const Duration(hours: 24));
+    salvarProgresso();
+  }
+
+  void adicionar(int i, int qtd) {
+    setState(() {
+      final meta = exerciciosGlobal[i]['meta'] as int;
+      final feito = exerciciosGlobal[i]['feito'] as int;
+      exerciciosGlobal[i]['feito'] = limitar(feito + qtd, 0, meta);
+    });
+    salvarProgresso();
+  }
+
+  void concluirMissao() {
+    int ganho = 0;
+    for (final e in exerciciosGlobal) { ganho += e['xp'] as int; }
+    xpGlobal += ganho;
+    xpTotalGlobal += ganho;
+    while (xpGlobal >= nivelGlobal * 100) {
+      xpGlobal -= nivelGlobal * 100;
+      nivelGlobal++;
+      forcaGlobal += 2;
+      resistenciaGlobal += 2;
+      agilidadeGlobal += 2;
+      disciplinaGlobal += 2;
+    }
+    diasCompletos++;
+    sequenciaDias++;
+    if (sequenciaDias > maiorSequencia) maiorSequencia = sequenciaDias;
+    for (int i = 0; i < 3; i++) {
+      metasBase[i] = limitar((metasBase[i] * 1.1).round(), 5, 200);
+      exerciciosGlobal[i]['meta'] = metasBase[i];
+      exerciciosGlobal[i]['xp'] = metasBase[i];
+      exerciciosGlobal[i]['feito'] = 0;
+    }
+    prazoGlobal = DateTime.now().add(const Duration(hours: 24));
+    salvarProgresso();
+    setState(() {});
+    showDialog(
+      context: context,
+      builder: (c) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: const Text('⚡ MISSÃO COMPLETA'),
+        content: Text('Você ganhou $ganho XP!\nNível $nivelGlobal • Rank ${rankAtual()}'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: const Text('BOA!')),
+        ],
+      ),
+    );
+  }
+
+  String tempoRestante() {
+    final falta = prazoGlobal.difference(DateTime.now());
+    if (falta.isNegative) return '00:00:00';
+    final h = falta.inHours.toString().padLeft(2, '0');
+    final m = (falta.inMinutes % 60).toString().padLeft(2, '0');
+    final s = (falta.inSeconds % 60).toString().padLeft(2, '0');
+    return '$h:$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final precisa = nivelGlobal * 100;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D1A),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(nomeGlobal, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+                Text('Nível $nivelGlobal • Rank ${rankAtual()}', style: const TextStyle(color: Colors.purpleAccent)),
+              ]),
+              Column(children: [
+                const Icon(Icons.local_fire_department, color: Colors.orange, size: 30),
+                Text('$sequenciaDias dias', style: const TextStyle(fontWeight: FontWeight.bold)),
+              ]),
+            ]),
+            const SizedBox(height: 16),
+            LinearProgressIndicator(
+              value: precisa == 0 ? 0 : xpGlobal / precisa,
+              minHeight: 12,
+              backgroundColor: Colors.white12,
+              color: Colors.purpleAccent,
+            ),
+            const SizedBox(height: 6),
+            Text('$xpGlobal / $precisa XP', style: const TextStyle(color: Colors.white54)),
+            const SizedBox(height: 24),
+            Text(hojeEDiaDeTreino() ? '⚡ MISSÃO DE HOJE' : '😴 HOJE É DESCANSO',
+                style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 1)),
+            const SizedBox(height: 6),
+            Text('Tempo restante: ${tempoRestante()}', style: const TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+            const SizedBox(height: 16),
+            ...List.generate(exerciciosGlobal.length, (i) {
+              final e = exerciciosGlobal[i];
+              final feito = e['feito'] as int;
+              final meta = e['meta'] as int;
+              final completo = feito >= meta;
+              return Card(
+                color: const Color(0xFF1A1A2E),
+                margin: const EdgeInsets.only(bottom: 12),
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                      Text('${completo ? '✅' : '⬜'} ${e['nome']}',
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+                      Text('$feito / $meta', style: const TextStyle(fontSize: 18, color: Colors.purpleAccent)),
+                    ]),
+                    const SizedBox(height: 10),
+                    LinearProgressIndicator(
+                      value: meta == 0 ? 0 : feito / meta,
+                      minHeight: 8,
+                      backgroundColor: Colors.white12,
+                      color: completo ? Colors.greenAccent : Colors.purpleAccent,
+                    ),
+                    const SizedBox(height: 10),
+                    Row(children: [
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.purple),
+                        onPressed: completo ? null : () => adicionar(i, 1),
+                        child: const Text('+1'),
+                      ),
+                      const SizedBox(width: 10),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.deepPurple),
+                        onPressed: completo ? null : () => adicionar(i, 5),
+                        child: const Text('+5'),
+                      ),
+                      const Spacer(),
+                      Text('+${e['xp']} XP', style: const TextStyle(color: Colors.amber)),
+                    ]),
+                  ]),
+                ),
+              );
+            }),
+            const SizedBox(height: 12),
+            SizedBox(width: double.infinity, height: 54, child: ElevatedButton(
+              style: ElevatedButton.styleFrom(backgroundColor: tudoFeito ? Colors.green : Colors.grey),
+              onPressed: tudoFeito ? concluirMissao : null,
+              child: const Text('CONCLUIR MISSÃO', style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
+            )),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+class RankingPage extends StatelessWidget {
+  const RankingPage({super.key});
+
+  Future<void> seguir(BuildContext context, String uid, String nome) async {
+    final eu = FirebaseAuth.instance.currentUser;
+    if (eu == null || eu.uid == uid) return;
+    await FirebaseFirestore.instance
+        .collection('usuarios').doc(eu.uid)
+        .collection('seguindo').doc(uid)
+        .set({'nome': nome});
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Agora você segue $nome')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final eu = FirebaseAuth.instance.currentUser;
+    return Scaffold(
+      backgroundColor: const Color(0xFF0D0D1A),
+      body: SafeArea(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(
+            padding: EdgeInsets.all(20),
+            child: Text('🏆 RANKING', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, letterSpacing: 2)),
+          ),
+          Expanded(
+            child: StreamBuilder<QuerySnapshot>(
+              stream: FirebaseFirestore.instance
+                  .collection('ranking')
+                  .orderBy('xpTotal', descending: true)
+                  .limit(50)
+                  .snapshots(),
+              builder: (context, snap) {
+                if (snap.connectionState == ConnectionState.waiting) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+                if (!snap.hasData || snap.data!.docs.isEmpty) {
+                  return const Center(child: Text('Ninguém no ranking ainda'));
+                }
+                final docs = snap.data!.docs;
+                return ListView.builder(
+                  itemCount: docs.length,
+                  itemBuilder: (context, i) {
+                    final d = docs[i].data() as Map<String, dynamic>;
+                    final foto = d['foto'] as String?;
+                    final souEu = eu != null && docs[i].id == eu.uid;
+                    return Card(
+                      color: souEu ? Colors.purple.shade900 : const Color(0xFF1A1A2E),
+                      margin: const EdgeInsets.symmetric(horizontal
+
