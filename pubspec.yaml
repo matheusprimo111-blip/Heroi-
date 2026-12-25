@@ -1,0 +1,29 @@
+name: myapp
+description: "A new Flutter project."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  image_picker: ^1.2.4
+  shared_preferences: ^2.5.6
+  firebase_core: ^4.15.2
+  firebase_auth: ^6.7.1
+  cloud_firestore: ^6.10.2
+  flutter:
+    sdk: flutter
+
+dependency_overrides:
+  image_picker_android: 0.8.13+25
+  shared_preferences_android: 2.5.5
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+  assets:
+    - Assets/
